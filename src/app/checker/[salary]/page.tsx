@@ -46,6 +46,9 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `${SITE_URL}/checker/${salary}` },
+    // 年収の数字だけが違う似たページが39件あり、検索向けには薄いので noindex。
+    // SNS でシェアされる結果ページとしては残す。
+    robots: { index: false, follow: true },
     openGraph: { title, description },
     twitter: { title, description, card: "summary_large_image" },
   };

@@ -3,6 +3,7 @@ import companiesJson from "@/data/generated/companies.json";
 import { getAllIndustrySlugs, getExecPayIndustries } from "@/db/safe-queries";
 import { SALARY_BANDS } from "@/lib/salary-bands";
 import { estimateFilingDate, latestDate } from "@/lib/filing-date";
+import { isIndexableCompany } from "@/lib/indexability";
 
 const SITE_URL = "https://yuho-nenshu.com";
 
@@ -74,16 +75,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  // 年収偏差値チェッカー結果ページ（事前生成分）
-  const checkerPages: MetadataRoute.Sitemap = [];
-  for (let s = 100; s <= 2000; s += 50) {
-    checkerPages.push({
-      url: `${SITE_URL}/checker/${s}`,
-      lastModified: dataUpdated,
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    });
-  }
+  // 年収偏差値チェッカー結果ページは noindex にしたため sitemap に載せない
 
   // 業界別個別ページ
   const industrySlugs = getAllIndustrySlugs();
@@ -95,7 +87,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // 企業個別ページ（全4,000社以上）
-  const companyPages: MetadataRoute.Sitemap = Object.keys(companiesJson).map((code) => ({
+  // 年収データがない・更新が止まっている企業（noindex）は載せない
+  const companyPages: MetadataRoute.Sitemap = Object.keys(companiesJson).filter(isIndexableCompany).map((code) => ({
     url: `${SITE_URL}/company/${code}`,
     lastModified: companyLastModified.get(code),
     changeFrequency: "yearly" as const,
@@ -107,5 +100,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // そのページ内の関連比較リンクを辿られて読み込みが連鎖的に増えるため。
   // 人間は今までどおり比較機能を使える。
 
-  return [...staticPages, ...specialRankingPages, ...execPayPages, ...salaryBandPages, ...checkerPages, ...industryPages, ...companyPages];
+  return [...staticPages, ...specialRankingPages, ...execPayPages, ...salaryBandPages, ...industryPages, ...companyPages];
 }
