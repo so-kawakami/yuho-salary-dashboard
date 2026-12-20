@@ -52,7 +52,11 @@ export default function QuizPage() {
             <Link prefetch={false} href="/search" className="text-[var(--color-primary)] font-bold hover:underline mx-1">
               企業検索
             </Link>
-            で調べられます。
+            で調べられます。数字から会社を当てる
+            <Link prefetch={false} href="/quiz/company" className="text-[var(--color-primary)] font-bold hover:underline mx-1">
+              この会社、どこでしょう？
+            </Link>
+            もあります。
           </p>
         </section>
       </main>
