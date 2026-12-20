@@ -255,7 +255,7 @@ if (hasOfficerTable) {
     if (!companyDetails[companyCode]) continue;
     const key = `${companyCode}:${r.name}`;
     const id = `${companyCode}-${crypto.createHash("sha1").update(r.name).digest("hex").slice(0, 8)}`;
-    const o = byKey.get(key) ?? {
+    const o: OfficerOut = byKey.get(key) ?? {
       id,
       name: r.name,
       companyCode,
