@@ -8,6 +8,7 @@
 import Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 
 const DB_PATH = path.join(process.cwd(), "data", "yuho.db");
 const OUT_DIR = path.join(process.cwd(), "src", "data", "generated");
@@ -222,8 +223,64 @@ for (const company of allCompanies) {
   };
 }
 
+// 報酬1億円以上の役員（fetch-officer-pay.ts が作る officer_pay テーブル。まだなければ空）
+type OfficerOut = {
+  id: string;
+  name: string;
+  companyCode: string;
+  companyName: string;
+  industry: string;
+  history: { fiscalYear: string; title: string | null; totalYen: number; employeeAvgSalary: number | null }[];
+};
+const officers: OfficerOut[] = [];
+const hasOfficerTable = !!db
+  .prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name='officer_pay'`)
+  .get();
+if (hasOfficerTable) {
+  const rows = db
+    .prepare(
+      `SELECT o.name, o.title, o.total_yen as totalYen, o.fiscal_year as fiscalYear,
+              c.sec_code as secCode, c.edinet_code as edinetCode, c.name as companyName, c.industry,
+              s.avg_salary as avgSalary
+       FROM officer_pay o
+       JOIN companies c ON c.id = o.company_id
+       LEFT JOIN salary_data s ON s.company_id = o.company_id AND s.fiscal_year = o.fiscal_year
+       ORDER BY o.fiscal_year`
+    )
+    .all() as any[];
+  const byKey = new Map<string, OfficerOut>();
+  for (const r of rows) {
+    const companyCode = r.secCode ?? r.edinetCode;
+    // 企業ページのあるコードだけ（リンク切れを作らない）
+    if (!companyDetails[companyCode]) continue;
+    const key = `${companyCode}:${r.name}`;
+    const id = `${companyCode}-${crypto.createHash("sha1").update(r.name).digest("hex").slice(0, 8)}`;
+    const o: OfficerOut = byKey.get(key) ?? {
+      id,
+      name: r.name,
+      companyCode,
+      companyName: r.companyName,
+      industry: r.industry ?? "",
+      history: [],
+    };
+    o.history.push({
+      fiscalYear: r.fiscalYear,
+      title: r.title ?? null,
+      totalYen: r.totalYen,
+      employeeAvgSalary: r.avgSalary ?? null,
+    });
+    byKey.set(key, o);
+  }
+  officers.push(...byKey.values());
+}
+
 // 出力
 fs.mkdirSync(OUT_DIR, { recursive: true });
+
+fs.writeFileSync(
+  path.join(OUT_DIR, "officers.json"),
+  JSON.stringify(officers, null, 2)
+);
 
 fs.writeFileSync(
   path.join(OUT_DIR, "ranking.json"),
@@ -258,4 +315,5 @@ console.log(`   ランキング: ${ranking.length}社`);
 console.log(`   企業詳細: ${Object.keys(companyDetails).length}社`);
 console.log(`   業界: ${industries.length}件`);
 console.log(`   静的ページ対象: ${companyCodes.length}社`);
+console.log(`   報酬1億円以上の役員: ${officers.length}名`);
 console.log(`   出力先: ${OUT_DIR}`);

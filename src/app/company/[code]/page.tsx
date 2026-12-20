@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { fyLabel, getOfficersByCompany, latestOf } from "@/lib/officers";
+import { formatManYen } from "@/lib/format";
 import { CompanyDetailFromDb, type AgePeers, type RankContext } from "@/components/CompanyDetailFromDb";
 import { buildHistogram, bucketIndexFor } from "@/lib/distribution";
 import { buildCompanyFaq, buildCompanyJsonLd } from "@/lib/company-jsonld";
@@ -204,6 +206,7 @@ export default async function CompanyPage({
       : null,
   };
   const faq = buildCompanyFaq(faqFacts);
+  const officers = getOfficersByCompany(code);
   const jsonLd = buildCompanyJsonLd(faqFacts, faq);
 
   return (
@@ -221,6 +224,26 @@ export default async function CompanyPage({
           context={context}
           faq={faq}
         />
+        {officers.length > 0 && (
+          <section className="mt-6 bg-white border border-[var(--color-border)] rounded-2xl px-5 py-4">
+            <h2 className="text-base font-black text-[var(--color-text)] mb-2">
+              報酬1億円以上の役員（{fyLabel(latestOf(officers[0]).fiscalYear)}）
+            </h2>
+            <ul className="space-y-1.5 text-sm">
+              {officers.map((o) => (
+                <li key={o.id} className="flex justify-between gap-4">
+                  <Link prefetch={false} href={`/executive/${o.id}`} className="text-[var(--color-primary)] hover:underline">
+                    {o.name}
+                    {latestOf(o).title ? `（${latestOf(o).title}）` : ""}
+                  </Link>
+                  <span className="text-[var(--color-text-secondary)]">
+                    {formatManYen(Math.round(latestOf(o).totalYen / 10000))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
 
       <Footer />
