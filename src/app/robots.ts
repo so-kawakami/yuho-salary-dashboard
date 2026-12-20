@@ -15,6 +15,10 @@ const BLOCKED_BOTS = [
   "serpstatbot",
   "Barkrowler",
   "PetalBot",
+  "SERankingBacklinksBot",
+  // Meta の検索・AI 用インデクサー。Vercel の計測で1日2,000回前後と
+  // 最も多く巡回していたが、検索流入にはつながっていない。
+  "meta-webindexer",
   // AI の学習用データを集めるクローラー。検索流入には一切つながらず、
   // 全ページを巡回して ISR Reads を消費する。
   // ※ AI 検索の回答に引用されるための OAI-SearchBot・PerplexityBot・

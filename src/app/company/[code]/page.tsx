@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { CompanyDetailFromDb, type RankContext } from "@/components/CompanyDetailFromDb";
 import { buildHistogram, bucketIndexFor } from "@/lib/distribution";
 import { buildCompanyFaq, buildCompanyJsonLd } from "@/lib/company-jsonld";
+import { isIndexableCompany } from "@/lib/indexability";
 import {
   getCompany,
   getPeers,
@@ -49,6 +50,8 @@ export async function generateMetadata({
   return {
     title,
     description,
+    // 年収データがない・更新が止まっている企業は検索結果に出さない（人は閲覧できる）
+    ...(isIndexableCompany(code) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description,
