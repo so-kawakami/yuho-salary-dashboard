@@ -6,15 +6,14 @@ import { estimateFilingDate, latestDate } from "@/lib/filing-date";
 
 const SITE_URL = "https://yuho-nenshu.com";
 
-type CompanyEntry = { salaryHistory?: { fiscalYear: string }[] };
+type CompanyEntry = { salaryHistory?: { fiscalYear?: string | null }[] };
 
 // 企業ごとの最新決算期から、有報の提出（＝ページ内容の更新）日を推定する。
-const companyLastModified = new Map<string, Date | undefined>(
-  Object.entries(companiesJson as Record<string, CompanyEntry>).map(([code, c]) => {
-    const history = c.salaryHistory ?? [];
-    return [code, estimateFilingDate(history[history.length - 1]?.fiscalYear)];
-  }),
-);
+const companyLastModified = new Map<string, Date | undefined>();
+for (const [code, entry] of Object.entries(companiesJson as unknown as Record<string, CompanyEntry>)) {
+  const history = entry.salaryHistory ?? [];
+  companyLastModified.set(code, estimateFilingDate(history[history.length - 1]?.fiscalYear));
+}
 
 // ランキング・業界ページなど集計ページの更新日 = 最も新しいデータの提出日。
 const dataLastModified = latestDate([...companyLastModified.values()]);
