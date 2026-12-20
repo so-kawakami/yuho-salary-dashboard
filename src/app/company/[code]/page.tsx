@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { CompanyDetailFromDb, type RankContext } from "@/components/CompanyDetailFromDb";
+import { CompanyDetailFromDb, type AgePeers, type RankContext } from "@/components/CompanyDetailFromDb";
 import { buildHistogram, bucketIndexFor } from "@/lib/distribution";
 import { buildCompanyFaq, buildCompanyJsonLd } from "@/lib/company-jsonld";
 import { isIndexableCompany } from "@/lib/indexability";
@@ -92,6 +92,9 @@ function buildRankContext(code: string, industry: string, salaryMan: number): Ra
   const industryRank = industry
     ? inIndustry.findIndex((c) => c.code === code) + 1
     : 0;
+  const self = ranked[rank - 1];
+  const agePeers = buildAgePeers(self.avgAge, inIndustry, code);
+
   const industryAvg =
     inIndustry.length > 0
       ? Math.round(inIndustry.reduce((s, c) => s + c.salary, 0) / inIndustry.length)
@@ -106,6 +109,30 @@ function buildRankContext(code: string, industry: string, salaryMan: number): Ra
     median: getStatsData().medianSalary,
     histogram: buildHistogram(ranked.map((c) => c.salary)),
     highlightIndex: bucketIndexFor(salaryMan),
+    agePeers,
+  };
+}
+
+/**
+ * 同じ業界で平均年齢が±3歳以内の企業の中での位置。
+ * 年収は年齢構成で大きく変わるため、年齢が近い会社どうしで並べた順位を出す。
+ * 比べる相手が5社未満なら意味が薄いので出さない。
+ */
+function buildAgePeers(
+  selfAge: number,
+  inIndustry: { code: string; salary: number; avgAge: number }[],
+  code: string
+): AgePeers | null {
+  if (!selfAge || selfAge <= 0) return null;
+  const band = inIndustry.filter((c) => c.avgAge > 0 && Math.abs(c.avgAge - selfAge) <= 3);
+  if (band.length < 5) return null;
+  const rank = band.findIndex((c) => c.code === code) + 1;
+  if (rank === 0) return null;
+  return {
+    selfAge,
+    count: band.length,
+    avgSalaryMan: Math.round(band.reduce((s, c) => s + c.salary, 0) / band.length),
+    rank,
   };
 }
 

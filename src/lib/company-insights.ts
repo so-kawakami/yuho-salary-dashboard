@@ -60,7 +60,8 @@ export function buildCompanyInsights(
   name: string,
   salaryHistory: SalaryPoint[],
   financialsHistory: FinancialPoint[],
-  industryAvgSalary: number | null
+  industryAvgSalary: number | null,
+  agePeers: { industry: string; selfAge: number; count: number; avgSalaryMan: number; rank: number } | null = null
 ): Insight[] {
   const insights: Insight[] = [];
   const sal = salaryHistory.filter((s) => s.avgSalary && s.avgSalary > 0);
@@ -82,6 +83,27 @@ export function buildCompanyInsights(
         `${name}の平均年間給与は、${fyLabel(first.fiscalYear)}の${man(first.avgSalary ?? 0)}から` +
         `${fyLabel(latest.fiscalYear)}の${man(latest.avgSalary)}へ、${years}年間で${man(Math.abs(diff))}（${pct(Math.abs(rate))}）${dir}しました。` +
         `いずれも有価証券報告書に記載された従業員の平均年間給与で、賞与・基準外賃金を含みます。`,
+    });
+  }
+
+  // 1-b. 直近1年の変化（3期以上あるときだけ。2期なら上の推移と同じ内容になる）
+  const prev = sal[sal.length - 2];
+  const monthsApart = (a: string, b: string) => {
+    const [ya, ma] = a.split("-").map(Number);
+    const [yb, mb] = b.split("-").map(Number);
+    return (yb - ya) * 12 + (mb - ma);
+  };
+  if (sal.length >= 3 && prev?.avgSalary && !anomaly && monthsApart(prev.fiscalYear, latest.fiscalYear) === 12) {
+    const d = latest.avgSalary - prev.avgSalary;
+    const r = (latest.avgSalary / prev.avgSalary - 1) * 100;
+    insights.push({
+      heading:
+        d === 0 ? "直近1年の平均年収は横ばい" : `直近1年で${man(Math.abs(d))}${d > 0 ? "増加" : "減少"}`,
+      body:
+        `${fyLabel(prev.fiscalYear)}の${man(prev.avgSalary)}から${fyLabel(latest.fiscalYear)}は${man(latest.avgSalary)}` +
+        (d === 0
+          ? "で、前年から変わっていません。"
+          : `になり、前年から${man(Math.abs(d))}（${d > 0 ? "+" : "−"}${pct(Math.abs(r))}）${d > 0 ? "増えて" : "減って"}います。`),
     });
   }
 
@@ -146,6 +168,19 @@ export function buildCompanyInsights(
         (latest.avgAge
           ? `平均年齢は${latest.avgAge}歳、平均勤続年数は${latest.avgTenure ?? "—"}年で、年齢構成の違いも年収差の要因になります。`
           : ""),
+    });
+  }
+
+  // 6. 年齢が近い同業他社の中での位置
+  if (agePeers) {
+    const lo = Math.max(18, Math.round((agePeers.selfAge - 3) * 10) / 10);
+    const hi = Math.round((agePeers.selfAge + 3) * 10) / 10;
+    insights.push({
+      heading: `年齢が近い同業${agePeers.count}社の中で${agePeers.rank}位`,
+      body:
+        `平均年収は社員の年齢構成で大きく変わります。${agePeers.industry}のうち、平均年齢が${lo}〜${hi}歳の企業は` +
+        `${agePeers.count}社あり、その平均年収は${formatManYen(agePeers.avgSalaryMan)}です。` +
+        `平均年齢${agePeers.selfAge}歳の${name}は、この${agePeers.count}社の中で${agePeers.rank}位にあたります。`,
     });
   }
 
