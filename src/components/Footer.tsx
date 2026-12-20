@@ -19,6 +19,7 @@ const footerSections = [
       { label: "業界別 平均年収", href: "/industries" },
       { label: "年収トレンド", href: "/trends" },
       { label: "年収偏差値チェッカー", href: "/#checker" },
+      { label: "平均年収当てクイズ", href: "/quiz" },
     ],
   },
   {

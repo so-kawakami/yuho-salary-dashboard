@@ -252,6 +252,22 @@ export default function Home() {
                 <p className="text-sm font-bold mt-4">30秒で診断する →</p>
               </a>
             </div>
+
+            {/* 平均年収当てクイズへの入口 */}
+            <Link prefetch={false}
+              href="/quiz"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-white border-[1.5px] border-[var(--color-border)] rounded-2xl px-7 py-5 hover:bg-[var(--color-surface-section)] transition-colors"
+            >
+              <span>
+                <span className="block text-[15.5px] font-black text-[var(--color-text)]">
+                  この会社の平均年収、当てられる？
+                </span>
+                <span className="block text-[13.5px] text-[var(--color-text-faint)] mt-1">
+                  有名企業10社を4択で当てるクイズ・約40秒
+                </span>
+              </span>
+              <span className="text-sm text-[var(--color-primary)] font-bold">クイズに挑戦 →</span>
+            </Link>
           </section>
         </div>
 
