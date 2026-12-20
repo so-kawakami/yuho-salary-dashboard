@@ -20,6 +20,7 @@ const footerSections = [
       { label: "年収トレンド", href: "/trends" },
       { label: "年収偏差値チェッカー", href: "/#checker" },
       { label: "平均年収当てクイズ", href: "/quiz" },
+      { label: "この会社、どこでしょう？", href: "/quiz/company" },
     ],
   },
   {

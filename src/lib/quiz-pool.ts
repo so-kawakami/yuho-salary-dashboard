@@ -11,6 +11,10 @@ export type QuizCompany = {
   salary: number;
   /** 決算期 "YYYY-MM" */
   fiscalYear: string;
+  /** 平均年齢（歳） */
+  avgAge: number;
+  /** 平均勤続年数（年） */
+  avgTenure: number;
 };
 
 const QUIZ_COMPANIES: [code: string, name: string][] = [
@@ -84,7 +88,15 @@ export function getQuizPool(): QuizCompany[] {
     const c = byCode.get(code);
     // データが古い・欠けている会社は出さない（リンク先が薄いページになるため）
     if (!c || c.salary <= 0 || !isIndexableCompany(code)) continue;
-    pool.push({ code, name, industry: c.industry, salary: c.salary, fiscalYear: c.periodEnd });
+    pool.push({
+      code,
+      name,
+      industry: c.industry,
+      salary: c.salary,
+      fiscalYear: c.periodEnd,
+      avgAge: c.avgAge,
+      avgTenure: c.avgTenure,
+    });
   }
   return pool;
 }
