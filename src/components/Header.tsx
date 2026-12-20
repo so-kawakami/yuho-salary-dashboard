@@ -10,6 +10,7 @@ const navItems = [
   { label: "業界別", href: "/industries" },
   { label: "企業を探す", href: "/search" },
   { label: "偏差値チェッカー", href: "/#checker" },
+  { label: "年収クイズ", href: "/quiz" },
 ];
 
 // 収録社数バッジ用（ビルド時に生成されるJSON。なければ非表示）
