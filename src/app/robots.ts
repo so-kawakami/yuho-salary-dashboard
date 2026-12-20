@@ -15,6 +15,24 @@ const BLOCKED_BOTS = [
   "serpstatbot",
   "Barkrowler",
   "PetalBot",
+  // AI の学習用データを集めるクローラー。検索流入には一切つながらず、
+  // 全ページを巡回して ISR Reads を消費する。
+  // ※ AI 検索の回答に引用されるための OAI-SearchBot・PerplexityBot・
+  //   ChatGPT-User（人が質問したときだけ読みに来る）はあえて止めない。
+  // ※ Bytespider など robots.txt を守らないものは、Vercel の Firewall で
+  //   止める必要がある（コードでは対応できない）。
+  "GPTBot",
+  "ClaudeBot",
+  "anthropic-ai",
+  "CCBot",
+  "Bytespider",
+  "Amazonbot",
+  "meta-externalagent",
+  "cohere-ai",
+  "Diffbot",
+  "ImagesiftBot",
+  "Omgilibot",
+  "Timpibot",
 ];
 
 export default function robots(): MetadataRoute.Robots {
