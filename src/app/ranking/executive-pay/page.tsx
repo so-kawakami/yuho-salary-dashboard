@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { RankingNav } from "@/components/RankingNav";
+import { getAllOfficers } from "@/lib/officers";
 import { getExecutivePayRanking, getExecPayOver1Oku, getExecPayIndustries } from "@/db/safe-queries";
 import { formatManYen } from "@/lib/format";
 
@@ -42,6 +43,7 @@ const faqs = [
 export default function ExecutivePayPage() {
   const data = getExecutivePayRanking(200);
   const over1oku = getExecPayOver1Oku();
+  const officerCount = getAllOfficers().length;
   const industries = getExecPayIndustries();
 
   const jsonLd = [
@@ -109,6 +111,14 @@ export default function ExecutivePayPage() {
               <p className="text-xs text-[var(--color-text-muted)]">1人あたり平均1億円超えは{over1oku.length}社</p>
             </div>
           </Link>
+          {officerCount > 0 && (
+            <Link prefetch={false} href="/ranking/executive-pay/individual" className="glass rounded-xl p-4 glass-hover flex items-center gap-3">
+              <div>
+                <p className="text-sm font-bold text-[var(--color-text-primary)]">報酬1億円以上の役員一覧</p>
+                <p className="text-xs text-[var(--color-text-muted)]">個別開示された{officerCount.toLocaleString()}名を報酬額順に</p>
+              </div>
+            </Link>
+          )}
           <a href="#industry" className="glass rounded-xl p-4 glass-hover flex items-center gap-3">
             <div>
               <p className="text-sm font-bold text-[var(--color-text-primary)]">業界別 役員報酬ランキング</p>

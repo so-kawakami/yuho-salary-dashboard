@@ -4,6 +4,7 @@ import { getAllIndustrySlugs, getExecPayIndustries } from "@/db/safe-queries";
 import { SALARY_BANDS } from "@/lib/salary-bands";
 import { estimateFilingDate, latestDate } from "@/lib/filing-date";
 import { isIndexableCompany } from "@/lib/indexability";
+import { getAllOfficers } from "@/lib/officers";
 
 const SITE_URL = "https://yuho-nenshu.com";
 
@@ -67,6 +68,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
+  // 報酬1億円以上の役員（データを取り込むまでは0件なので載せない）
+  const officers = getAllOfficers();
+  const officerPages: MetadataRoute.Sitemap =
+    officers.length === 0
+      ? []
+      : [
+          {
+            url: `${SITE_URL}/ranking/executive-pay/individual`,
+            lastModified: dataUpdated,
+            changeFrequency: "monthly" as const,
+            priority: 0.8,
+          },
+          ...officers.map((o) => ({
+            url: `${SITE_URL}/executive/${o.id}`,
+            lastModified: estimateFilingDate(o.history[o.history.length - 1].fiscalYear),
+            changeFrequency: "yearly" as const,
+            priority: 0.6,
+          })),
+        ];
+
   // 年収帯別の企業一覧ページ（ロングテール）
   const salaryBandPages: MetadataRoute.Sitemap = SALARY_BANDS.map((b) => ({
     url: `${SITE_URL}/salary/${b.slug}`,
@@ -100,5 +121,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // そのページ内の関連比較リンクを辿られて読み込みが連鎖的に増えるため。
   // 人間は今までどおり比較機能を使える。
 
-  return [...staticPages, ...specialRankingPages, ...execPayPages, ...salaryBandPages, ...industryPages, ...companyPages];
+  return [...staticPages, ...specialRankingPages, ...execPayPages, ...officerPages, ...salaryBandPages, ...industryPages, ...companyPages];
 }

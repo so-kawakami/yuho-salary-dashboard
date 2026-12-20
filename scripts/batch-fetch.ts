@@ -197,6 +197,7 @@ async function downloadAndParse(docId: string, apiKey: string): Promise<ParsedDa
   // すべてのCSVを走査してタグ値を抽出（財務データが別ファイルに含まれる場合に対応）
   const csvEntries = entries.filter((e) => e.entryName.endsWith(".csv") || e.entryName.includes("jpcrp"));
 
+  let employeesFromNonConsolidated = false;
   for (const entry of csvEntries) {
     const content = decodeBuffer(entry.getData());
     const lines = content.split("\n");
@@ -216,10 +217,17 @@ async function downloadAndParse(docId: string, apiKey: string): Promise<ParsedDa
       }
 
       // 従業員数
-      if (tagId === TAGS.employees && context.includes("CurrentYear")) {
+      // 平均年収は提出会社単体の数字なので、人数も単体（NonConsolidatedMember）を優先する。
+      // 子会社のない会社は単体の値がメンバーなしの CurrentYearInstant に入る。
+      if (tagId === TAGS.employees && context.startsWith("CurrentYearInstant")) {
         const n = parseInt(value, 10);
-        if (n > 0 && (result.employees === null || !context.includes("Consolidated"))) {
-          result.employees = n;
+        if (n > 0) {
+          if (context === "CurrentYearInstant_NonConsolidatedMember") {
+            result.employees = n;
+            employeesFromNonConsolidated = true;
+          } else if (context === "CurrentYearInstant" && !employeesFromNonConsolidated) {
+            result.employees = n;
+          }
         }
       }
 
