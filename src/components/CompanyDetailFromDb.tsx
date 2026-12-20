@@ -87,6 +87,15 @@ export interface RankContext {
   median: number;
   histogram: HistogramBar[];
   highlightIndex: number;
+  /** 同業界で平均年齢が近い（±3歳）企業の中での位置。5社未満なら null */
+  agePeers?: AgePeers | null;
+}
+
+export interface AgePeers {
+  selfAge: number;
+  count: number;
+  avgSalaryMan: number;
+  rank: number;
 }
 
 // チャートは紺青の濃淡のみ（多色パレット全廃）
@@ -138,7 +147,10 @@ export function CompanyDetailFromDb({
     company.name,
     salaryHistory,
     financialsHistory ?? [],
-    context?.industryAvg != null ? context.industryAvg * 10000 : null
+    context?.industryAvg != null ? context.industryAvg * 10000 : null,
+    context?.agePeers && company.industry
+      ? { ...context.agePeers, industry: company.industry }
+      : null
   );
 
   const industryDiff =

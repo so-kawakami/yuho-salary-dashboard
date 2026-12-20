@@ -12,8 +12,14 @@ const SITE_URL = "https://yuho-nenshu.com";
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
+// データを取り込むまでは0件。空配列だとビルドで弾かれる構成があるので、
+// そのときは仮の1件を返して notFound にする。
+const PLACEHOLDER_ID = "__placeholder__";
+
 export function generateStaticParams() {
-  return getAllOfficers().map((o) => ({ id: o.id }));
+  const all = getAllOfficers();
+  if (all.length === 0) return [{ id: PLACEHOLDER_ID }];
+  return all.map((o) => ({ id: o.id }));
 }
 
 const man = (yen: number) => formatManYen(Math.round(yen / 10000));
