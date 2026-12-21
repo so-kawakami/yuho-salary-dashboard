@@ -15,6 +15,7 @@ import {
   getSimilarCompanies,
   getAllCompanies,
   getStatsData,
+  getPopularComparisonCodes,
 } from "@/db/safe-queries";
 
 export const dynamic = "force-static";
@@ -207,6 +208,7 @@ export default async function CompanyPage({
   };
   const faq = buildCompanyFaq(faqFacts);
   const officers = getOfficersByCompany(code);
+  const comparePairs = getPopularComparisonCodes().filter((c) => c.split("-vs-").includes(code));
   const jsonLd = buildCompanyJsonLd(faqFacts, faq);
 
   return (
@@ -223,6 +225,7 @@ export default async function CompanyPage({
           similarCompanies={similarCompanies}
           context={context}
           faq={faq}
+          comparePairs={comparePairs}
         />
         {officers.length > 0 && (
           <section className="mt-6 bg-white border border-[var(--color-border)] rounded-2xl px-5 py-4">

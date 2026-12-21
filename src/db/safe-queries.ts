@@ -294,7 +294,14 @@ export function getYoungHighIncomeRanking(limit = 200) {
 
 // 人気比較ページ（同業界の年収上位企業ペア）を事前生成用に列挙する
 // 戻り値は "code1-vs-code2" 形式（重複・自己比較を除外、code昇順で正規化）
+let popularComparisonCache: string[] | null = null;
 export function getPopularComparisonCodes(): string[] {
+  if (popularComparisonCache) return popularComparisonCache;
+  popularComparisonCache = buildPopularComparisonCodes();
+  return popularComparisonCache;
+}
+
+function buildPopularComparisonCodes(): string[] {
   const all = getAllCompanies().filter((c) => c.salary > 0 && c.code);
 
   // 業界ごとに年収上位6社を抽出
@@ -392,12 +399,16 @@ export function getRelatedComparisons(
     .sort((a, b) => b.salary - a.salary)
     .slice(0, limit);
 
-  return peers.map((peer) => {
-    const [x, y] = base.code < peer.code ? [base.code, peer.code] : [peer.code, base.code];
-    const nx = byCode.get(x)?.name ?? "";
-    const ny = byCode.get(y)?.name ?? "";
-    return { codes: `${x}-vs-${y}`, name1: nx, name2: ny };
-  });
+  // 静的に書き出した比較ページだけを返す（それ以外は404になるため）
+  const popular = new Set(getPopularComparisonCodes());
+  return peers
+    .map((peer) => {
+      const [x, y] = base.code < peer.code ? [base.code, peer.code] : [peer.code, base.code];
+      const nx = byCode.get(x)?.name ?? "";
+      const ny = byCode.get(y)?.name ?? "";
+      return { codes: `${x}-vs-${y}`, name1: nx, name2: ny };
+    })
+    .filter((c) => popular.has(c.codes));
 }
 
 export function getAllCompanies(): CompanySalary[] {

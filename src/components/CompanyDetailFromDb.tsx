@@ -112,6 +112,7 @@ export function CompanyDetailFromDb({
   similarCompanies = [],
   context = null,
   faq = [],
+  comparePairs = [],
 }: {
   company: Company;
   salaryHistory: SalaryRecord[];
@@ -121,6 +122,8 @@ export function CompanyDetailFromDb({
   similarCompanies?: SimilarCompany[];
   context?: RankContext | null;
   faq?: { q: string; a: string }[];
+  /** このページからリンクしてよい比較ページ（静的に書き出したもの） */
+  comparePairs?: string[];
 }) {
   const latest = salaryHistory[salaryHistory.length - 1];
   const salaryMan = latest?.avgSalary ? Math.round(latest.avgSalary / 10000) : 0;
@@ -164,11 +167,14 @@ export function CompanyDetailFromDb({
   const sortedPeers = [...peers].sort(
     (a, b) => Math.abs(a.salary - salaryMan) - Math.abs(b.salary - salaryMan)
   );
-  const comparePeer = sortedPeers[0];
+  // 静的に書き出した比較ページ（人気の組み合わせ）だけにリンクする
+  const pairKey = (a: string, b: string) => [a, b].sort().join("-vs-");
+  const comparablePeers = company.secCode
+    ? sortedPeers.filter((p) => comparePairs.includes(pairKey(company.secCode!, p.code)))
+    : [];
+  const comparePeer = comparablePeers[0];
   const compareHref =
-    comparePeer && company.secCode
-      ? `/compare/${[company.secCode, comparePeer.code].sort().join("-vs-")}`
-      : null;
+    comparePeer && company.secCode ? `/compare/${pairKey(company.secCode, comparePeer.code)}` : null;
 
   return (
     <div className="space-y-4">
@@ -574,9 +580,9 @@ export function CompanyDetailFromDb({
               salary={salaryMan}
               code={company.secCode ?? ""}
             />
-            {sortedPeers.length > 0 && company.secCode && (
+            {comparablePeers.length > 0 && company.secCode && (
               <div className="flex flex-wrap gap-1.5">
-                {sortedPeers.slice(0, 5).map((peer) => (
+                {comparablePeers.slice(0, 5).map((peer) => (
                   <Link prefetch={false}
                     key={peer.code}
                     href={`/compare/${[company.secCode, peer.code].sort().join("-vs-")}`}

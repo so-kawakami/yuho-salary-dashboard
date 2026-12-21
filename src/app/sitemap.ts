@@ -20,6 +20,8 @@ for (const [code, entry] of Object.entries(companiesJson as unknown as Record<st
 // ランキング・業界ページなど集計ページの更新日 = 最も新しいデータの提出日。
 const dataLastModified = latestDate([...companyLastModified.values()]);
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   // lastModified にはビルド日時ではなく、データが実際に変わった日を入れる。
   // 毎ビルド全ページの日付が変わると、Google は lastmod を当てにしなくなる。
