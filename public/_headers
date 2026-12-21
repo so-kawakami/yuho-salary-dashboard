@@ -1,0 +1,11 @@
+# 拡張子のない OGP 画像を画像として返す
+/opengraph-image
+  Content-Type: image/png
+/*/opengraph-image
+  Content-Type: image/png
+/*/*/opengraph-image
+  Content-Type: image/png
+/*/*/*/opengraph-image
+  Content-Type: image/png
+/*/*/*/*/opengraph-image
+  Content-Type: image/png

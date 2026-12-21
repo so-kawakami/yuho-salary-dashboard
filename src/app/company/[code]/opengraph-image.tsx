@@ -3,6 +3,7 @@ import { getCompany } from "@/db/safe-queries";
 import { calcSalaryPercentile } from "@/data/mock";
 import { loadJapaneseFont } from "@/lib/og-font";
 
+export const dynamic = "force-static";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -201,3 +202,5 @@ export default async function Image({
     { ...size, ...options }
   );
 }
+
+export { generateStaticParams } from "./page";
