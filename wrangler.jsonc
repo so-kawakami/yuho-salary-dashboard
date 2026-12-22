@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers に、next build で書き出した out/ を静的ファイルとしてそのまま置く。
+  // この設定があると、Workers Builds の `npx wrangler deploy` は OpenNext の変換を走らせず、
+  // out/ をアップロードするだけになる。サーバー側のコード（main）はない。
+  "name": "yuho-salary-dashboard",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // /company/94350 を out/company/94350.html で返す
+    "html_handling": "auto-trailing-slash",
+    // 見つからないページは out/404.html を 404 で返す
+    "not_found_handling": "404-page"
+  }
+}
