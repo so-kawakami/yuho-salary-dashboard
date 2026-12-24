@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { getStatsData } from "@/db/safe-queries";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "このサイトについて | 有報年収ダッシュボード",
   description:
     "有報年収ダッシュボードは、金融庁EDINETに公開されている有価証券報告書をもとに、上場企業を含む4,000社以上の平均年収・DEI指標・財務データをわかりやすく可視化したサービスです。",

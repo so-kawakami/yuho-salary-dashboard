@@ -6,6 +6,7 @@ import { IndustryChart } from "@/components/IndustryChart";
 import { getIndustries, getCompaniesByIndustry, getStatsData } from "@/db/safe-queries";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/industries" },
   title: "【2026年最新】業界別 平均年収ランキング｜33業種を比較",
   description:
     "卸売・IT・電機・医薬品・銀行など業界別の平均年収を有価証券報告書で比較。自分の業界の年収水準や転職先の給与水準をチェックできます。",

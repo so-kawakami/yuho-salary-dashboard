@@ -272,6 +272,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: { canonical: `/industries/${encodeURIComponent(industry)}` },
     openGraph: { title, description },
     twitter: { title, description },
   };

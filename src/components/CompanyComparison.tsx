@@ -1,4 +1,5 @@
 "use client";
+import { ChartContainer } from "@/components/ChartContainer";
 
 import Link from "next/link";
 import {
@@ -8,7 +9,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Legend,
   LineChart,
   Line,
@@ -189,7 +189,7 @@ export function CompanyComparison({
           </h2>
           <p className="text-xs text-[var(--color-text-muted)] mb-4">万円</p>
           <div className="h-[280px]">
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer width="100%" height="100%">
               <LineChart data={trendData} margin={{ top: 5, right: 30, bottom: 5, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#edf1f5" vertical={false} />
                 <XAxis dataKey="year" tick={{ fontSize: 11 }} />
@@ -207,7 +207,7 @@ export function CompanyComparison({
                 <Line type="monotone" dataKey={name1} stroke={COLOR1} strokeWidth={3} dot={{ fill: COLOR1, r: 4 }} connectNulls />
                 <Line type="monotone" dataKey={name2} stroke={COLOR2} strokeWidth={3} dot={{ fill: COLOR2, r: 4 }} connectNulls />
               </LineChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </div>
         </div>
       )}

@@ -53,6 +53,8 @@ export async function generateMetadata({
   return {
     title,
     description,
+    // workers.dev や旧ドメインに同じ中身があっても、yuho-nenshu.com を正とする
+    alternates: { canonical: `/company/${code}` },
     // 年収データがない・更新が止まっている企業は検索結果に出さない（人は閲覧できる）
     ...(isIndexableCompany(code) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {

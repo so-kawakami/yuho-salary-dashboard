@@ -7,6 +7,7 @@ import { RankingJsonLd } from "@/components/RankingJsonLd";
 import { getYoungHighIncomeRanking } from "@/db/safe-queries";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/ranking/young-high-income" },
   title: "【2026年最新】若手×高年収企業ランキング（平均年齢40歳未満）",
   description:
     "有価証券報告書をもとにした上場企業の若手高年収ランキング。平均年齢40歳未満かつ年収500万円以上の企業を比較。",
