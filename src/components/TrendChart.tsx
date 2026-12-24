@@ -1,4 +1,5 @@
 "use client";
+import { ChartContainer } from "@/components/ChartContainer";
 
 import {
   LineChart,
@@ -7,7 +8,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Legend,
 } from "recharts";
 
@@ -32,7 +32,7 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
         当サイト集計（上場企業中心）vs 全国平均（万円）
       </p>
       <div className="h-[300px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer width="100%" height="100%">
           <LineChart
             data={data}
             margin={{ top: 5, right: 20, bottom: 5, left: 0 }}
@@ -74,7 +74,7 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
               connectNulls
             />
           </LineChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </div>
       <p className="mt-3 text-xs text-[var(--color-text-muted)]">
         ※ 当サイト集計は各年度に有価証券報告書を提出した企業の平均年間給与の単純平均。

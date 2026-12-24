@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "プライバシーポリシー | 年収ダッシュボード",
   description: "有報年収ダッシュボードのプライバシーポリシー。アクセス解析・Google AdSenseによる広告配信・Cookieの取り扱いについて説明しています。",
 };

@@ -1,4 +1,5 @@
 "use client";
+import { ChartContainer } from "@/components/ChartContainer";
 
 import Link from "next/link";
 import { track } from "@vercel/analytics";
@@ -17,7 +18,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   Legend,
 } from "recharts";
 import { formatManYen } from "@/lib/format";
@@ -656,7 +656,7 @@ function OrganizationTrendSection({ salaryHistory }: { salaryHistory: SalaryReco
         従業員数（左軸）・平均年齢・勤続年数（右軸）
       </p>
       <div className="h-[220px] sm:h-[260px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer width="100%" height="100%">
           <LineChart data={trendData} margin={{ top: 5, right: 40, bottom: 5, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#edf1f5" vertical={false} />
             <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#8a929d" }} tickLine={false} axisLine={{ stroke: "#e3e6ea" }} tickFormatter={(v) => formatFiscalYear(v)} />
@@ -704,7 +704,7 @@ function OrganizationTrendSection({ salaryHistory }: { salaryHistory: SalaryReco
               <Line yAxisId="right" type="monotone" dataKey="平均勤続年数" stroke={CHART_COLORS[2]} strokeWidth={2.5} dot={{ r: 4, fill: CHART_COLORS[2] }} connectNulls />
             )}
           </LineChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </div>
     </div>
   );
@@ -738,7 +738,7 @@ function EfficiencySection({
         売上高 ÷ 従業員数（万円/人）
       </p>
       <div className="h-[200px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer width="100%" height="100%">
           <LineChart data={trendData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#edf1f5" vertical={false} />
             <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#8a929d" }} tickLine={false} axisLine={{ stroke: "#e3e6ea" }} tickFormatter={(v) => formatFiscalYear(v)} />
@@ -750,7 +750,7 @@ function EfficiencySection({
             />
             <Line type="monotone" dataKey="1人あたり売上（万円）" stroke={CHART_COLORS[0]} strokeWidth={2.5} dot={{ r: 4, fill: CHART_COLORS[0] }} connectNulls />
           </LineChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </div>
     </div>
   );
@@ -880,7 +880,7 @@ function DeiTrendSection({ salaryHistory }: { salaryHistory: SalaryRecord[] }) {
         男女賃金格差・女性管理職比率・男性育休取得率の年度推移
       </p>
       <div className="h-[220px] sm:h-[260px]">
-        <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer width="100%" height="100%">
           <LineChart data={trendData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#edf1f5" vertical={false} />
             <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#8a929d" }} tickLine={false} axisLine={{ stroke: "#e3e6ea" }} tickFormatter={(v) => formatFiscalYear(v)} />
@@ -901,7 +901,7 @@ function DeiTrendSection({ salaryHistory }: { salaryHistory: SalaryRecord[] }) {
               <Line type="monotone" dataKey="男性育休取得率" stroke={CHART_COLORS[2]} strokeWidth={2.5} dot={{ r: 4, fill: CHART_COLORS[2] }} connectNulls />
             )}
           </LineChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </div>
     </div>
   );
@@ -966,7 +966,7 @@ function FinancialsSection({
 
       {trendData.length >= 2 && (
         <div className="h-[220px] sm:h-[260px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer width="100%" height="100%">
             <ComposedChart data={trendData} margin={{ top: 5, right: 40, bottom: 5, left: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#edf1f5" vertical={false} />
               <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#8a929d" }} tickLine={false} axisLine={{ stroke: "#e3e6ea" }} tickFormatter={(v) => formatFiscalYear(v)} />
@@ -986,7 +986,7 @@ function FinancialsSection({
               <Bar yAxisId="left" dataKey="営業利益" fill={CHART_COLORS[2]} radius={[4, 4, 0, 0]} />
               <Line yAxisId="right" type="monotone" dataKey="営業利益率" stroke="#17437d" strokeWidth={2.5} dot={{ r: 4, fill: "#17437d" }} connectNulls />
             </ComposedChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -7,6 +8,10 @@ import { HeroSearch } from "@/components/HeroSearch";
 import { AdBanner } from "@/components/AdBanner";
 import { buildHistogram } from "@/lib/distribution";
 import { getRanking, getStatsData, getIndustries, getAllCompanies, getFeaturedComparisons } from "@/db/safe-queries";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export const dynamic = "force-static";
 export const revalidate = 86400;

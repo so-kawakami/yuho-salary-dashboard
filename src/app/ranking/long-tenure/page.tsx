@@ -7,6 +7,7 @@ import { RankingJsonLd } from "@/components/RankingJsonLd";
 import { getLongTenureRanking } from "@/db/safe-queries";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/ranking/long-tenure" },
   title: "【2026年最新】勤続年数が長い高年収企業ランキング｜上場企業",
   description:
     "有価証券報告書をもとにした上場企業の平均勤続年数ランキング（年収400万円以上）。長く働ける優良企業を確認。",

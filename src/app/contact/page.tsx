@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "お問い合わせ | 年収ダッシュボード",
   description: "年収ダッシュボードへのお問い合わせはこちらから。",
 };
