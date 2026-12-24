@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
+import { useSyncExternalStore, type ComponentProps } from "react";
 import { ResponsiveContainer } from "recharts";
+
+const subscribe = () => () => {};
 
 /**
  * ResponsiveContainer をブラウザで描画したあとにだけ出す。
@@ -12,9 +14,9 @@ import { ResponsiveContainer } from "recharts";
  * 表示される結果は今までと同じ（グラフはもともとブラウザでしか描かれていない）。
  */
 export function ChartContainer(props: ComponentProps<typeof ResponsiveContainer>) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) {
+  // サーバーでは false、ブラウザでは true
+  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
+  if (!isClient) {
     return <div style={{ width: props.width ?? "100%", height: props.height ?? "100%" }} />;
   }
   return <ResponsiveContainer {...props} />;
